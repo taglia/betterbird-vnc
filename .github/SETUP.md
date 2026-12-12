@@ -51,7 +51,7 @@ The GitHub Action runs on:
 3. **Pull requests** - Builds only (no publishing)
 4. **Manual dispatch** - Run manually from Actions tab
 5. **Daily schedule** - Checks stable Betterbird/noVNC/websockify releases at 03:17 UTC
-6. **Weekly schedule** - Rebuilds from fresh Debian packages Saturdays at 00:07 SGT (Fridays 16:07 UTC), ahead of the Saturday-morning container refresh
+6. **Weekly schedule** - Rebuilds from fresh Debian packages Fridays at 00:07 SGT (Thursdays 16:07 UTC). GitHub can delay scheduled runs by many hours (up to 16h observed), so this leaves a ~31h margin before the Saturday-morning container refresh
 
 ## Manual Workflow Dispatch
 

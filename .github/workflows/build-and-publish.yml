@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '17 3 * * *' # Daily upstream checks
-    - cron: '7 16 * * 5' # Weekly clean security rebuild: Saturday 00:07 SGT (Friday 16:07 UTC)
+    - cron: '7 16 * * 4' # Weekly clean security rebuild: Friday 00:07 SGT (Thursday 16:07 UTC); GitHub has delayed scheduled runs by up to 16h, so this leaves ~31h before the Saturday 07:00 SGT refresh
 
 permissions:
   contents: read
@@ -23,7 +23,7 @@ env:
 
 jobs:
   build-and-push:
-    if: github.event_name != 'schedule' || github.event.schedule == '7 16 * * 5'
+    if: github.event_name != 'schedule' || github.event.schedule == '7 16 * * 4'
     runs-on: ubuntu-latest
     permissions:
       contents: read
