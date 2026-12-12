@@ -95,7 +95,9 @@ The workflow includes automatic version checking:
   1. Resolve Betterbird's stable release and official SHA-256; reject malformed metadata and downgrades.
   2. Check stable noVNC/websockify releases; Dependabot separately proposes Actions/base-image updates.
   3. Create/update a PR with pinned versions and checksum. `PAT_TOKEN` must permit creating PRs and triggering their CI.
-  4. Review release notes, back up profiles before major upgrades, and merge the PR after CI passes.
+  4. Same-major updates (e.g. 153.7 → 153.9) are auto-merged once the required `build-and-push` check passes, because Betterbird removes superseded releases and a stale PR would break the weekly rebuild. Major upgrades of Betterbird, noVNC or websockify are left open for manual review: read the release notes and back up profiles before merging.
+
+  Auto-merge depends on two repository settings: **Allow auto-merge** (Settings → General) and the `main: require build-and-push` ruleset (Settings → Rules), which makes `build-and-push` a required check on `main` with an admin bypass. Without the ruleset, auto-merge would merge before CI finishes.
   5. CI builds with `pull: true` and `no-cache: true`, checks the archive checksum and embedded application version, and scans before publication.
   6. Pull the published image and recreate your container. Existing containers are never upgraded automatically.
 
@@ -103,7 +105,7 @@ The workflow includes automatic version checking:
 
 Every build is fresh, including the weekly rebuild when Betterbird has not changed. The exact scanned image is pushed to both registries. Trivy blocks publication on **fixable HIGH/CRITICAL** findings; all HIGH/CRITICAL findings, including those without fixes, are retained in the `vulnerability-report` artifact. A green scan is not a guarantee that an upstream binary is vulnerability-free: monitor Betterbird/Thunderbird security advisories too.
 
-Enable GitHub Actions failure notifications in your account notification settings and monitor failed scheduled runs/blocked update PRs. Upstream security releases may require an immediate manual dispatch rather than waiting for Saturday.
+Enable GitHub Actions failure notifications in your account notification settings and monitor failed scheduled runs/blocked update PRs. Upstream security releases may require an immediate manual dispatch rather than waiting for the weekly rebuild.
 
 After a successful publication, cleanup preserves `latest` and three recent Betterbird release tags. Cleanup recursively resolves retained GHCR manifests and protects their platform/attestation children; only unreachable objects and obsolete tags are removed. All pages and retained manifests must be readable before any deletion starts. Registry API failures fail the cleanup job rather than silently claiming success.
 
